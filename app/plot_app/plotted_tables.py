@@ -465,6 +465,11 @@ def get_changed_parameters(ulog, plot_width):
         if param_name.startswith('RC') or param_name.startswith('CAL_'):
             continue
 
+        # a log can declare a parameter as a string, and the value column is
+        # rendered as HTML (HTMLTemplateFormatter)
+        if isinstance(param_value, str):
+            param_value = escape(param_value)
+
         system_default = None
         airframe_default = None
         is_airframe_default = True
