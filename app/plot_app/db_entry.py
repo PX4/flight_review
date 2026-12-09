@@ -97,8 +97,12 @@ class DBDataGenerated:
         else:
             obj.duration_s = int(duration_us // 1000000)
         obj.mav_type = px4_ulog.get_mav_type()
-        obj.estimator = px4_ulog.get_estimator()
-        obj.sys_autostart_id = ulog.initial_parameters.get('SYS_AUTOSTART', 0)
+        obj.estimator = escape(str(px4_ulog.get_estimator()))
+        # a log can declare the parameter with any type, including a string
+        try:
+            obj.sys_autostart_id = int(ulog.initial_parameters.get('SYS_AUTOSTART', 0))
+        except (TypeError, ValueError):
+            obj.sys_autostart_id = 0
         obj.sys_hw = escape(ulog.msg_info_dict.get('ver_hw', ''))
         obj.ver_sw = escape(ulog.msg_info_dict.get('ver_sw', ''))
         version_info = ulog.get_version_info()

@@ -7,6 +7,7 @@ import os
 import re
 from datetime import datetime
 import json
+from html import escape
 import tornado.web
 
 # this is needed for the following imports
@@ -258,7 +259,7 @@ def _get_columns_from_tuple(db_tuple, counter, all_overview_imgs, con, cur):
     ver_sw = _format_sw_version(db_data.ver_sw_release, db_data.ver_sw)
     airframe_data = get_airframe_data(db_data.sys_autostart_id)
     if airframe_data is None:
-        airframe = db_data.sys_autostart_id
+        airframe = escape(str(db_data.sys_autostart_id))
     else:
         airframe = airframe_data['name']
 
