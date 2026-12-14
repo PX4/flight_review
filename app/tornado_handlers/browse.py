@@ -412,6 +412,8 @@ class BrowseHandler(tornado.web.RequestHandler):
 
         search_str = self.get_argument('search', '').lower()
         if len(search_str) > 0:
-            template_args['initial_search'] = json.dumps(search_str)
+            # goes into an inline <script>, so '</script>' in it must not end the block
+            template_args['initial_search'] = json.dumps(search_str).replace(
+                '<', r'\u003c').replace('>', r'\u003e').replace('&', r'\u0026')
 
         self.write(template.render(template_args))
