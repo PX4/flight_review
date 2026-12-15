@@ -561,7 +561,7 @@ def get_logged_messages(ulog, plot_width):
     for m in logged_messages:
         # backwards compatibility: a string message with appended tab is output
         # in addition to an event with the same message so we can ignore those
-        if m.message[-1] == '\t':
+        if m.message.endswith('\t'):
             continue
         messages.append((m.timestamp, m.log_level_str(), m.message))
 
