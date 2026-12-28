@@ -856,7 +856,6 @@ def generate_plots(ulog, px4_ulog, db_data, vehicle_data, link_to_3d_page,
     plot_flight_modes_background(data_plot, flight_mode_changes, vtol_states)
     if data_plot.finalize() is not None: plots.append(data_plot)
 
-
     # gps noise & jamming
     data_plot = DataPlot(data, plot_config, gnss.name,
                          y_start=0, title='GPS Noise & Jamming',
@@ -864,6 +863,7 @@ def generate_plots(ulog, px4_ulog, db_data, vehicle_data, link_to_3d_page,
                          x_range=x_range)
     data_plot.add_graph([gnss.field('noise'), gnss.field('jamming_indicator')], colors3[0:2],
                         ['Noise per ms', 'Jamming Indicator'])
+    plot_gnss_interference(data_plot, gnss)
     plot_flight_modes_background(data_plot, flight_mode_changes, vtol_states)
     if data_plot.finalize() is not None: plots.append(data_plot)
 

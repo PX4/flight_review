@@ -208,6 +208,27 @@ def plot_flight_modes_background(data_plot, flight_mode_changes, vtol_states=Non
         p.add_layout(split_line)
 
 
+def plot_gnss_interference(data_plot, gnss):
+    """ mark the periods where the GNSS receiver reports jamming or spoofing """
+    if data_plot.had_error: return
+    data = data_plot.dataset.data
+    timestamp = data['timestamp']
+    for name, state, color, legend in [
+            ('jamming_state', 2, 'orange', 'Jamming warning'),
+            ('jamming_state', 3, 'red', 'Jamming detected'),
+            ('spoofing_state', 2, 'blue', 'Spoofing warning'),
+            ('spoofing_state', 3, 'purple', 'Spoofing detected')]:
+        field_name = gnss.field(name)
+        if field_name not in data: # old logs
+            continue
+        changes = np.flatnonzero(np.diff(data[field_name] == state,
+                                         prepend=False, append=False))
+        if len(changes) > 0:
+            ends = np.minimum(changes[1::2], len(timestamp) - 1)
+            data_plot.bokeh_plot.vstrip(x0=timestamp[changes[::2]], x1=timestamp[ends],
+                                        color=color, alpha=0.3, legend_label=legend)
+
+
 def plot_set_equal_aspect_ratio(p, x, y, zoom_out_factor=1.3, min_range=5):
     """
     Set plot range and make sure both plotting axis have an equal scaling.
