@@ -7,6 +7,7 @@ import datetime
 import json
 import os
 from html import escape
+from urllib.parse import urlsplit
 import sys
 import uuid
 import binascii
@@ -106,7 +107,9 @@ class UploadHandler(TornadoRequestHandlerBase):
     def get(self, *args, **kwargs):
         """ GET request callback """
         template = get_jinja_env().get_template(UPLOAD_TEMPLATE)
-        self.write(template.render())
+        # Behind a reverse proxy, domain_name can include a path prefix.
+        path = urlsplit('//' + get_domain_name()).path.strip('/')
+        self.write(template.render(base_path='/' + path if path else ''))
 
     def _generate_unique_log_filename(self):
         """Generate a unique log filename that does not exist yet."""
