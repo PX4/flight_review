@@ -67,12 +67,13 @@ class DynamicDownsample:
         plot_width = self.bokeh_plot.width
         init_x = self.init_data[self.x_key]
         cur_x = self.cur_data[self.x_key]
-        cur_range = [cur_x[0], cur_x[-1]]
+        if len(init_x) == 0:
+            return
 
-        need_update = False
-        if (new_range[0] < cur_range[0] and cur_range[0] > init_x[0]) or \
-                (new_range[1] > cur_range[1] and cur_range[1] < init_x[-self.last_step_size]):
-            need_update = True # zooming out / panning
+        # A previous pan into a gap may have left no samples in the current window.
+        need_update = (len(cur_x) == 0 or
+                       (new_range[0] < cur_x[0] and cur_x[0] > init_x[0]) or
+                       (new_range[1] > cur_x[-1] and cur_x[-1] < init_x[-self.last_step_size]))
 
         visible_points = ((new_range[0] < cur_x) & (cur_x < new_range[1])).sum()
         if visible_points / plot_width < self.min_density:
