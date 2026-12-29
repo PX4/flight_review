@@ -53,6 +53,8 @@ def generate_plots(ulog, px4_ulog, db_data, vehicle_data, link_to_3d_page,
             if 'voltage3v3_v' in topic.data:
                 topic.data['sensors3v3[0]'] = topic.data.pop('voltage3v3_v')
         elif topic.name == 'tecs_status':
+            if 'altitudeSp' in topic.data: # PX4 v1.8 and earlier
+                topic.data['altitude_sp'] = topic.data.pop('altitudeSp')
             if 'airspeed_sp' in topic.data: # old (prior to PX4-Autopilot/pull/16585)
                 topic.data['true_airspeed_sp'] = topic.data.pop('airspeed_sp')
         elif topic.name == 'manual_control_setpoint':
@@ -181,25 +183,23 @@ def generate_plots(ulog, px4_ulog, db_data, vehicle_data, link_to_3d_page,
             plots.append(None) # save space for the param change button
 
     ### Add all data plots ###
-
     x_range_offset = (ulog.last_timestamp - ulog.start_timestamp) * 0.05
     x_range = Range1d(ulog.start_timestamp - x_range_offset, ulog.last_timestamp + x_range_offset)
-
     # Altitude estimate
     data_plot = DataPlot(data, plot_config, gnss.name,
                          y_axis_label='[m]', title='Altitude Estimate',
                          changed_params=changed_params, x_range=x_range)
-    data_plot.add_graph([lambda data: ('alt', gnss_altitude)],
-                        colors8[0:1], ['GPS Altitude (MSL)'])
+    data_plot.add_graph([lambda data: ('alt', gnss_altitude)], colors8[0:1], ['GPS Altitude (MSL)'])
     data_plot.change_dataset(baro_alt_meter_topic)
     data_plot.add_graph(['baro_alt_meter'], colors8[1:2], ['Barometer Altitude'])
     data_plot.change_dataset('vehicle_global_position')
     data_plot.add_graph(['alt'], colors8[2:3], ['Fused Altitude Estimation'])
+    data_plot.change_dataset('tecs_status')
+    data_plot.add_graph(['altitude_sp'], colors8[3:4], ['TECS Altitude Setpoint'])
     data_plot.change_dataset('position_setpoint_triplet')
     data_plot.add_circle(['current.alt'], [plot_config['mission_setpoint_color']],
                         ['Altitude Setpoint'])
     plot_flight_modes_background(data_plot, flight_mode_changes, vtol_states)
-
     if data_plot.finalize() is not None: plots.append(data_plot)
 
     # VTOL tailistter orientation conversion, if relevant
