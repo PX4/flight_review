@@ -79,6 +79,7 @@ $(function() { // on startup
     // Ajax file upload with progress updates
     $("#upload-form").on('submit', function (e) {
         e.preventDefault();
+        var base_path = this.dataset.basePath;
         var form_data = new FormData(this);
         var progress_bar = $('.progress');
         progress_bar.show();
@@ -98,7 +99,7 @@ $(function() { // on startup
                 return xhr;
             },
             type: 'POST',
-            url: '/upload',
+            url: base_path + '/upload',
             data: form_data,
             cache: false,
             contentType: false,
@@ -107,7 +108,7 @@ $(function() { // on startup
                 // Handle the response from the server
                 console.log(data);
                 var json_response = JSON.parse(data);
-                window.location.href = json_response.url
+                window.location.href = base_path + json_response.url;
             },
             error: function (data, textStatus) {
                 // Handle errors, if any

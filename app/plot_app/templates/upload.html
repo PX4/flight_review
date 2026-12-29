@@ -8,13 +8,13 @@
 
 		<p>
 		Select and upload a log file for plotting and analysis.
-		You can browse through public log files on <a href="/browse">this page</a>.
+		You can browse through public log files on <a href="browse">this page</a>.
 		</p>
 
 
 
 		<table class="spaced">
-			<form enctype="multipart/form-data" id="upload-form">
+			<form enctype="multipart/form-data" id="upload-form" data-base-path="{{ base_path|e }}">
 				<tr>
 					<td width="30%" class="left">Description <small>(optional)</small>:</td>
 					<td width="70%">
