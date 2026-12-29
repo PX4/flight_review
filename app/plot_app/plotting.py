@@ -208,6 +208,26 @@ def plot_flight_modes_background(data_plot, flight_mode_changes, vtol_states=Non
         p.add_layout(split_line)
 
 
+def plot_ground_speed(data_plot, color):
+    """ Plot estimated horizontal speed, retaining the global velocity on older logs. """
+    def local_speed(data):
+        speed = np.hypot(data['vx'], data['vy'])
+        valid = (data['v_xy_valid'] != 0) & np.isfinite(speed)
+        if not np.any(valid):
+            raise ValueError('No valid horizontal velocity')
+        speed[~valid] = np.nan
+        return 'groundspeed_estimated', speed
+
+    legend = ['Ground Speed Estimated']
+    data_plot.add_graph([lambda data: ('groundspeed_estimated',
+                                       np.sqrt(data['vel_n']**2 + data['vel_e']**2))],
+                        [color], legend)
+    if data_plot.had_error:
+        # Newer vehicle_global_position messages no longer include velocity.
+        data_plot.change_dataset('vehicle_local_position')
+        data_plot.add_graph([local_speed], [color], legend)
+
+
 def plot_set_equal_aspect_ratio(p, x, y, zoom_out_factor=1.3, min_range=5):
     """
     Set plot range and make sure both plotting axis have an equal scaling.
