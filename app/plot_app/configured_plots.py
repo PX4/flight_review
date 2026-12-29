@@ -431,8 +431,8 @@ def generate_plots(ulog, px4_ulog, db_data, vehicle_data, link_to_3d_page,
                                 ['Ground Speed (from GPS)'])
             data_plot.change_dataset('tecs_status')
             data_plot.add_graph(['true_airspeed_sp'], colors8[3:4], ['True Airspeed Setpoint'])
+            plot_wind_speed(data_plot, ulog, colors8[6])
             plot_flight_modes_background(data_plot, flight_mode_changes, vtol_states)
-
             if data_plot.finalize() is not None: plots.append(data_plot)
     except (KeyError, IndexError) as error:
         pass

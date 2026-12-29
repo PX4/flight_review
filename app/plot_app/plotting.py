@@ -122,6 +122,26 @@ def plot_parameter_changes(p, plots_height, changed_parameters):
     return None
 
 
+def plot_wind_speed(data_plot, ulog, color):
+    """ Plot horizontal wind speed, including the old wind_estimate topic. """
+    for topic in ('wind', 'wind_estimate'):
+        try:
+            wind = ulog.get_dataset(topic).data
+            speed = np.hypot(wind['windspeed_north'], wind['windspeed_east'])
+            # PX4 reports zero variance when wind is not estimated.
+            prefix = 'variance_' if 'variance_north' in wind else 'covariance_'
+            var_n, var_e = wind[prefix+'north'], wind[prefix+'east']
+            valid = (var_n > 0) & (var_e > 0) & np.isfinite(var_n) & np.isfinite(var_e)
+            speed[~valid | ~np.isfinite(speed)] = np.nan
+        except (KeyError, IndexError, ValueError):
+            continue
+        if np.any(np.isfinite(speed)):
+            data_plot.change_dataset(topic)
+            data_plot.add_graph([lambda _, values=speed: ('wind_speed', values)],
+                                [color], ['Wind Speed Estimated'])
+            break
+
+
 def plot_flight_modes_background(data_plot, flight_mode_changes, vtol_states=None):
     """ plot flight modes as filling background (with different colors) to a
     DataPlot object """
